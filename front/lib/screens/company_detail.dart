@@ -38,7 +38,6 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
     loadData();
   }
 
-  // Récupérer les offres et les entreprises depuis Spring Boot
   Future<void> loadData() async {
     try {
       setState(() {
@@ -68,20 +67,16 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
     }
   }
 
-  // Récupérer les offres de cette entreprise
   List<Offer> companyOffers() {
     return offers
         .where((offer) => offer.company.id == widget.company.id)
         .toList();
   }
 
-  // Modifier une entreprise
   Future<void> edit() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => CompanyFormPage(
-          company: widget.company,
-        ),
+        builder: (context) => CompanyFormPage(company: widget.company),
       ),
     );
 
@@ -90,7 +85,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
     await loadData();
   }
 
-  // Supprimer une entreprise
+  // Supprimer une entreprise : DELETE /api/company/{id}
   Future<void> delete() async {
     final count = companyOffers().length;
 
@@ -108,18 +103,18 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
 
     if (!confirmed) return;
 
-    // La suppression nécessite une méthode deleteCompany
-    // dans ApiService et un endpoint correspondant dans Spring Boot.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          "La suppression de l'entreprise n'est pas encore connectée à l'API.",
-        ),
-      ),
-    );
+    try {
+      await api.deleteCompany(widget.company.id);
+      if (!mounted) return;
+      Navigator.of(context).pop(true); // retour au tableau de bord
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Suppression impossible : $e')),
+      );
+    }
   }
 
-  // Ouvrir le détail d'une offre
   Future<void> openOffer(Offer offer) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -141,9 +136,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
 
     if (loading) {
       return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -168,7 +161,6 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
 
     final offersOfCompany = companyOffers();
 
-    // Calculer la meilleure note parmi les offres de l'entreprise
     final score = offersOfCompany.isEmpty
         ? null
         : offersOfCompany
@@ -177,20 +169,12 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(company.name),
-      ),
+      appBar: AppBar(title: Text(company.name)),
       body: ListView(
         padding: const EdgeInsets.all(margin),
         children: [
-          Info(
-            label: 'Nom',
-            value: company.name,
-          ),
-          Info(
-            label: 'Ville',
-            value: company.city ?? 'Ville non renseignée',
-          ),
+          Info(label: 'Nom', value: company.name),
+          Info(label: 'Ville', value: company.city ?? 'Ville non renseignée'),
           Info(
             label: 'Note (meilleure offre)',
             value: score == null ? '—' : '$score / 10',
@@ -199,20 +183,14 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
             label: 'Entreprise créée le',
             value: formatDate(company.createdAt),
           ),
-          Info(
-            label: "Nombre d'offres",
-            value: '${offersOfCompany.length}',
-          ),
+          Info(label: "Nombre d'offres", value: '${offersOfCompany.length}'),
           const SizedBox(height: 16),
-
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
               FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: green,
-                ),
+                style: FilledButton.styleFrom(backgroundColor: green),
                 onPressed: edit,
                 child: const Text("Modifier l'entreprise"),
               ),
@@ -226,9 +204,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
               ),
             ],
           ),
-
           const SizedBox(height: margin),
-
           const Text(
             'Offres',
             style: TextStyle(
@@ -237,12 +213,9 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 12),
-
           if (offersOfCompany.isEmpty)
             const Text('Aucune offre pour cette entreprise.'),
-
           for (final offer in offersOfCompany)
             Card(
               title: offer.title,

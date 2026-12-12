@@ -157,6 +157,17 @@ class ApiService {
     throw Exception('Erreur ${res.statusCode} : ${res.body}');
   }
 
+  // DELETE /api/company/{id}
+  Future<bool> deleteCompany(int id) async {
+    final res = await http.delete(Uri.parse('$baseUrl/api/company/$id'));
+
+    if (res.statusCode == 200 || res.statusCode == 204) {
+      return res.body.isEmpty || jsonDecode(res.body) == true;
+    }
+
+    throw Exception('Erreur ${res.statusCode} : ${res.body}');
+  }
+
   // POST /api/user
   Future<User> createUser(User user) async {
     final res = await http.post(

@@ -1,14 +1,17 @@
 package com.jobserv.job.controller;
 
 import com.fasterxml.jackson.annotation.JsonView;
+import com.jobserv.job.dto.ApplicationDTO;
+import com.jobserv.job.dto.OfferDTO;
 import com.jobserv.job.entity.Application;
+import com.jobserv.job.entity.Offer;
 import com.jobserv.job.service.interfaces.IApplicationService;
 import com.jobserv.job.view.ApplicationView;
+import com.jobserv.job.view.OfferView;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -29,5 +32,12 @@ public class ApplicationController {
     @JsonView(ApplicationView.ApplicationViewList.class)
     public List<Application> getApplications(){
         return applicationService.getCollection();
+    }
+
+    @PostMapping
+    @JsonView(ApplicationView.ApplicationViewList.class)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Application createApplication(@Valid @RequestBody ApplicationDTO dto) {
+        return applicationService.create(dto);
     }
 }

@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/offer.dart';
+import '../models/application.dart';
 import '../models/company.dart';
+import '../models/offer.dart';
 import '../services/api_service.dart';
 import '../style_constants.dart';
 import '../widgets/application_card.dart';
@@ -24,6 +25,10 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
   bool loading = true;
   String? error;
 
+  // Statuts sélectionnables dans le menu (sans "Pas de candidature")
+  final List<String> selectableStatuses =
+  applicationStatuses.where((s) => s != noApplication).toList();
+
   @override
   void initState() {
     super.initState();
@@ -38,14 +43,16 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
         error = null;
       });
 
-      final fetchedOffers = await api.fetchOffers();
-      final fetchedCompanies = await api.fetchCompanies();
+      final results = await Future.wait([
+        api.fetchOffers(),
+        api.fetchCompanies(),
+      ]);
 
       if (!mounted) return;
 
       setState(() {
-        offers = fetchedOffers;
-        companies = fetchedCompanies;
+        offers = results[0] as List<Offer>;
+        companies = results[1] as List<Company>;
         loading = false;
       });
     } catch (e) {
@@ -87,15 +94,30 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
     await loadData();
   }
 
-  // Modifier le statut d'une candidature
+  // Modifier le statut d'une candidature.
+  // ATTENTION : modification locale uniquement, le back n'a pas encore
+  // de PUT /api/application/{id}.
   void changeStatus(Offer offer, String status) {
+    final application = offer.application;
+    if (application == null) return;
+
     final now = DateTime.now();
 
     setState(() {
-      offer.application!.status = status;
-      offer.application!.lastUpdatedAt = now;
+      application.status = status;
+      application.lastUpdatedAt = now;
       offer.lastUpdatedAt = now;
     });
+  }
+
+  // Garantit que le statut transmis au menu existe dans la liste des options,
+  // sinon le DropdownButton déclenche une assertion.
+  String safeStatus(Application application) {
+    final current = application.status.trim();
+    if (selectableStatuses.contains(current)) {
+      return current;
+    }
+    return selectableStatuses.first; // "Postulé" par défaut
   }
 
   // Construire les cartes des candidatures
@@ -106,11 +128,9 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
           ApplicationCard(
             title: offer.title,
             subtitle: offer.company.name,
-            status: offer.application!.status,
+            status: safeStatus(offer.application!),
             onTap: () => openDetail(offer),
-            onStatusChanged: (status) {
-              changeStatus(offer, status);
-            },
+            onStatusChanged: (status) => changeStatus(offer, status),
           ),
     ];
   }
@@ -118,9 +138,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (error != null) {
@@ -139,24 +157,22 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
       );
     }
 
+    final hasApplications = offers.any((offer) => offer.application != null);
+
     return Container(
       padding: const EdgeInsets.all(margin),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: blue,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: blue),
             onPressed: openForm,
             child: const Text('Ajouter une candidature'),
           ),
           const SizedBox(height: margin),
           Expanded(
-            child: offers.any((offer) => offer.application != null)
-                ? ListView(
-              children: buildCards(),
-            )
+            child: hasApplications
+                ? ListView(children: buildCards())
                 : const Center(
               child: Text('Aucune candidature pour le moment.'),
             ),

@@ -25,4 +25,21 @@ class Application {
     required this.createdAt,
     required this.lastUpdatedAt,
   });
+
+  factory Application.fromJson(Map<String, dynamic> json) => Application(
+    id: json['id'],
+    status: json['status'] is Map
+        ? json['status']['title']
+        : (json['status'] ?? noApplication),
+    appliedForAt:
+    DateTime.tryParse(json['appliedForAt'] ?? '') ?? DateTime.now(),
+    createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+    lastUpdatedAt:
+    DateTime.tryParse(json['lastUpdatedAt'] ?? '') ?? DateTime.now(),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'appliedForAt': appliedForAt.toIso8601String(),
+  };
 }

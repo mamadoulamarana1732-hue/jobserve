@@ -1,9 +1,7 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
-import '../fake_data/example_data.dart';
 import '../models/company.dart';
+import '../services/api_service.dart';
 import '../style_constants.dart';
 
 class CompanyFormPage extends StatefulWidget {
@@ -18,6 +16,7 @@ class CompanyFormPage extends StatefulWidget {
 class _CompanyFormPageState extends State<CompanyFormPage> {
   late final TextEditingController nameController;
   late final TextEditingController cityController;
+  bool saving = false;
 
   @override
   void initState() {
@@ -33,37 +32,39 @@ class _CompanyFormPageState extends State<CompanyFormPage> {
     super.dispose();
   }
 
-  int nextCompanyId() {
-    return companies.map((company) => company.id).fold<int>(0, max) + 1;
-  }
-
-  void save() {
+  Future<void> save() async {
     final name = nameController.text.trim();
     final city = cityController.text.trim().isEmpty
         ? null
         : cityController.text.trim();
     final existing = widget.company;
 
-    if (existing == null) {
-      companies.add(
-        Company(
-          id: nextCompanyId(),
-          name: name,
-          city: city,
-          createdAt: DateTime.now(),
-        ),
+    setState(() => saving = true);
+    try {
+      if (existing == null) {
+        // Création : envoyée au back Spring Boot, enregistrée en base
+        await ApiService().createCompany(
+          Company(id: 0, name: name, city: city, createdAt: DateTime.now()),
+        );
+      } else {
+        // Modification locale uniquement : le back n'a pas encore de PUT /api/company
+        existing.name = name;
+        existing.city = city;
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop(true); // true = il faut recharger la liste
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur : $e')),
       );
-    } else {
-      existing.name = name;
-      existing.city = city;
     }
-
-    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final canSave = nameController.text.trim().isNotEmpty;
+    final canSave = nameController.text.trim().isNotEmpty && !saving;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -99,7 +100,13 @@ class _CompanyFormPageState extends State<CompanyFormPage> {
             child: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: green),
               onPressed: canSave ? save : null,
-              child: const Text('Enregistrer'),
+              child: saving
+                  ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+                  : const Text('Enregistrer'),
             ),
           ),
         ],

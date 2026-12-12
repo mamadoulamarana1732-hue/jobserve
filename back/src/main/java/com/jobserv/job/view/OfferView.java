@@ -13,7 +13,7 @@ public class OfferView {
     public interface Company {}
     public interface Application {}
 
-    public interface OfferViewList extends Id, Rating, Probability {}
+    public interface OfferViewList extends Id, Title, Rating, Probability, LastUpdatedAt, Company, CompanyView.CompanyViewList, Application, ApplicationView.ApplicationViewList {}
     public interface OfferViewDetail extends OfferViewList, IsSpeculative,
             HasConnection, HasCorrectDiplomaLevel, GotJobInterview,
             LastUpdatedAt, Company, CompanyView.CompanyViewList,

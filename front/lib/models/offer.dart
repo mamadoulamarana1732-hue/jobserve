@@ -29,4 +29,33 @@ class Offer {
     required this.lastUpdatedAt,
     this.application,
   });
+
+  factory Offer.fromJson(Map<String, dynamic> json) => Offer(
+    id: json['id'],
+    title: json['title'],
+    company: Company.fromJson(json['company']),
+    rating: json['rating'],
+    probability: json['probability'],
+    isSpeculative: json['isSpeculative'] ?? false,
+    hasConnection: json['hasConnection'] ?? false,
+    hasCorrectDiplomaLevel: json['hasCorrectDiplomaLevel'] ?? false,
+    gotJobInterview: json['gotJobInterview'] ?? false,
+    createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+    lastUpdatedAt:
+    DateTime.tryParse(json['lastUpdatedAt'] ?? '') ?? DateTime.now(),
+    application: json['application'] != null
+        ? Application.fromJson(json['application'])
+        : null,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'title': title,
+    'rating': rating,
+    'probability': probability,
+    'isSpeculative': isSpeculative,
+    'hasConnection': hasConnection,
+    'hasCorrectDiplomaLevel': hasCorrectDiplomaLevel,
+    'gotJobInterview': gotJobInterview,
+    'companyId': company.id,
+  };
 }

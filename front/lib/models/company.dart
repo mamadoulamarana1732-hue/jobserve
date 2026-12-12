@@ -10,4 +10,18 @@ class Company {
     this.city,
     required this.createdAt,
   });
+
+  factory Company.fromJson(Map<String, dynamic> json) => Company(
+    id: json['id'],
+    name: json['name'],
+    city: json['city'],
+    createdAt: json['createdAt'] != null
+        ? DateTime.parse(json['createdAt'])
+        : DateTime.now(),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'city': city,
+  };
 }

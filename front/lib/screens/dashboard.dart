@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import '../fake_data/example_data.dart';
 import '../models/application.dart';
 import '../models/company.dart';
 import '../models/offer.dart';
 import '../rating.dart';
+import '../services/api_service.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
 import '../widgets/search_column.dart';
@@ -12,10 +12,6 @@ import 'company_detail.dart';
 import 'company_form.dart';
 import 'offer_detail.dart';
 import 'offer_form.dart';
-
-int countOffers(int companyId) {
-  return offers.where((offer) => offer.company.id == companyId).length;
-}
 
 String offersLabel(int count) {
   return count > 1 ? '$count offres' : '$count offre';
@@ -37,12 +33,51 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  final api = ApiService();
+
+  List<Offer> offers = [];
+  List<Company> companies = [];
+  bool loading = true;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  Future<void> loadData() async {
+    try {
+      final results = await Future.wait([
+        api.fetchOffers(),
+        api.fetchCompanies(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        offers = results[0] as List<Offer>;
+        companies = results[1] as List<Company>;
+        loading = false;
+        error = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        error = e.toString();
+      });
+    }
+  }
+
+  int countOffers(int companyId) {
+    return offers.where((offer) => offer.company.id == companyId).length;
+  }
+
   Future<void> openOffer(Offer offer) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => OfferDetailPage(offer: offer)),
     );
     if (!mounted) return;
-    setState(() {});
+    loadData();
   }
 
   Future<void> openCompany(Company company) async {
@@ -52,7 +87,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
     );
     if (!mounted) return;
-    setState(() {});
+    loadData();
   }
 
   Future<void> openCompanyForm() async {
@@ -60,7 +95,7 @@ class _DashboardPageState extends State<DashboardPage> {
       MaterialPageRoute(builder: (context) => const CompanyFormPage()),
     );
     if (!mounted) return;
-    setState(() {});
+    loadData();
   }
 
   Future<void> openOfferForm() async {
@@ -68,7 +103,7 @@ class _DashboardPageState extends State<DashboardPage> {
       MaterialPageRoute(builder: (context) => const OfferFormPage()),
     );
     if (!mounted) return;
-    setState(() {});
+    loadData();
   }
 
   List<Card> buildOfferCards() {
@@ -108,6 +143,32 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Erreur : $error'),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () {
+                setState(() {
+                  loading = true;
+                  error = null;
+                });
+                loadData();
+              },
+              child: const Text('Réessayer'),
+            ),
+          ],
+        ),
+      );
+    }
+
     final offersColumn = SearchColumn(
       label: 'Offres',
       color: blue,

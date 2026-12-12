@@ -3,6 +3,9 @@ package com.jobserv.job.entity;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.jobserv.job.view.OfferView;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,6 +24,10 @@ public class Offer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonView(OfferView.Id.class)
     private Long id;
+
+    @Column(nullable = false)
+    @JsonView(OfferView.Title.class)
+    private String title;
 
     @Column(nullable = false)
     @JsonView(OfferView.Rating.class)

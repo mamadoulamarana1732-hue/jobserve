@@ -1,0 +1,18 @@
+package com.jobserv.job.dto;
+
+public class OfferPostDTO {
+
+    public Integer rating;
+
+    public Integer probability;
+
+    public Boolean isSpeculative;
+
+    public Boolean hasConnection;
+
+    public Boolean hasCorrectDiplomaLevel;
+
+    public Boolean gotJobInterview;
+
+    public String title;
+}

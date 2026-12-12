@@ -7,12 +7,14 @@ import com.jobserv.job.repository.UserRepository;
 import com.jobserv.job.service.interfaces.IUserService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Service
 @AllArgsConstructor
 public class UserServiceImpl implements IUserService {
 
     private UserRepository userRepository;
+    private BCryptPasswordEncoder passwordEncoder;
 
     @Override
     public User create(UserDTO dto) {
@@ -21,7 +23,8 @@ public class UserServiceImpl implements IUserService {
         user.setFirstname(dto.firstname);
         user.setLastname(dto.lastname);
         user.setUsername(dto.username);
-        user.setPassword(dto.password);
+       // user.setPassword(dto.password);
+        user.setPassword(passwordEncoder.encode(dto.password));
         userRepository.saveAndFlush(user);
         return user;
     }
@@ -45,9 +48,11 @@ public class UserServiceImpl implements IUserService {
     public User update(String id, UserPostDTO dto) {
         User user = getById(id);
         if(user != null){
+            user.setEmail(dto.email);
             user.setFirstname(dto.firstname);
             user.setLastname(dto.lastname);
             user.setUsername(dto.username);
+            user.setPassword(passwordEncoder.encode(dto.password));
             userRepository.saveAndFlush(user);
         }
         return user;

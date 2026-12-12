@@ -2,11 +2,14 @@ package com.jobserv.job.service;
 
 import com.jobserv.job.dto.CompanyDTO;
 import com.jobserv.job.entity.Company;
+import com.jobserv.job.entity.User;
 import com.jobserv.job.repository.CompanyRepository;
+import com.jobserv.job.repository.UserRepository;
 import com.jobserv.job.service.interfaces.ICompanyService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -14,6 +17,7 @@ import java.util.List;
 public class CompanyServiceImpl implements ICompanyService {
 
     private CompanyRepository companyRepository;
+    private UserServiceImpl userService;
 
     @Override
     public List<Company> getCollection() {
@@ -22,7 +26,15 @@ public class CompanyServiceImpl implements ICompanyService {
 
     @Override
     public Company create(CompanyDTO dto) {
-        return null;
+        User user = userService.getById("26");
+        Company company = new Company();
+        company.setName(dto.name);
+        company.setCity(dto.city);
+        company.setUser(user);
+        LocalDateTime date = LocalDateTime.now();
+        company.setCreatedAt(date);
+        companyRepository.saveAndFlush(company);
+        return company;
     }
 
     @Override

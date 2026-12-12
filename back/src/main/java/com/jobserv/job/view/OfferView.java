@@ -2,6 +2,7 @@ package com.jobserv.job.view;
 
 public class OfferView {
     public interface Id {}
+    public interface Title {}
     public interface Rating {}
     public interface Probability {}
     public interface IsSpeculative {}

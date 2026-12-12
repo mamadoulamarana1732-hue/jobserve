@@ -1,6 +1,7 @@
 package com.jobserv.job.controller;
 
 import com.fasterxml.jackson.annotation.JsonView;
+import com.jobserv.job.controllerException.InvalidFileException;
 import com.jobserv.job.dto.CompanyDTO;
 import com.jobserv.job.dto.CompanyPostDTO;
 import com.jobserv.job.dto.OfferPostDTO;
@@ -51,5 +52,10 @@ public class CompanyController {
     //@PreAuthorize("@userVoter.canEdit(#id, authentication)")
     public Company updateCompany(@Valid @PathVariable String id, @RequestBody CompanyPostDTO dto) {
         return companyService.update(id, dto);
+    }
+    @DeleteMapping("/{id}")
+    @JsonView(CompanyView.CompanyViewList.class)
+    public boolean delete(@PathVariable String id) throws InvalidFileException {
+        return companyService.delete(id);
     }
 }

@@ -38,11 +38,6 @@ public class CompanyServiceImpl implements ICompanyService {
     }
 
     @Override
-    public boolean delete(String id) {
-        return false;
-    }
-
-    @Override
     public Company getById(String id) {
         return companyRepository.findById(Long.parseLong(id)).orElse(null);
     }
@@ -60,16 +55,14 @@ public class CompanyServiceImpl implements ICompanyService {
         return company;
     }
 
-   /* @Override
-    public Company update(String id, CompanyDTO dto) {
-        Company company = getById(id);
-        if(company != null){
-            company.setName(dto.name);
-            company.setCity(dto.city);
-            LocalDateTime date = LocalDateTime.now();
-            company.setCreatedAt(date);
-            companyRepository.saveAndFlush(company);
+    @Override
+    public boolean delete(String id) {
+        try {
+            companyRepository.deleteById(Long.parseLong(id));
+            return true;
+        } catch (NumberFormatException e) {
+            System.out.println(e.getMessage());
+            return false;
         }
-        return company;
-    }*/
+    }
 }

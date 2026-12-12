@@ -38,7 +38,7 @@ public class Company {
     @JoinColumn(nullable = false)
     private User user;
 
-    @OneToMany(mappedBy = "company")
+    @OneToMany(mappedBy = "company", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @JsonView(CompanyView.Offers.class)
     private List<Offer> offers;
 }

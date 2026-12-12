@@ -2,11 +2,15 @@ package com.jobserv.job.controller;
 
 import com.fasterxml.jackson.annotation.JsonView;
 import com.jobserv.job.dto.CompanyDTO;
+import com.jobserv.job.dto.CompanyPostDTO;
+import com.jobserv.job.dto.OfferPostDTO;
 import com.jobserv.job.dto.UserDTO;
 import com.jobserv.job.entity.Company;
+import com.jobserv.job.entity.Offer;
 import com.jobserv.job.entity.User;
 import com.jobserv.job.service.interfaces.ICompanyService;
 import com.jobserv.job.view.CompanyView;
+import com.jobserv.job.view.OfferView;
 import com.jobserv.job.view.UserView;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -39,5 +43,13 @@ public class CompanyController {
     @ResponseStatus(HttpStatus.CREATED)
     public Company createCompany(@Valid @RequestBody CompanyDTO dto) {
         return companyService.create(dto);
+    }
+
+    @PutMapping("/{id}")
+    @JsonView(CompanyView.CompanyViewList.class)
+    @ResponseStatus(HttpStatus.CREATED)
+    //@PreAuthorize("@userVoter.canEdit(#id, authentication)")
+    public Company updateCompany(@Valid @PathVariable String id, @RequestBody CompanyPostDTO dto) {
+        return companyService.update(id, dto);
     }
 }

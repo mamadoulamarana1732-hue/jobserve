@@ -1,10 +1,10 @@
 package com.jobserv.job.service;
 
 import com.jobserv.job.dto.CompanyDTO;
+import com.jobserv.job.dto.CompanyPostDTO;
 import com.jobserv.job.entity.Company;
 import com.jobserv.job.entity.User;
 import com.jobserv.job.repository.CompanyRepository;
-import com.jobserv.job.repository.UserRepository;
 import com.jobserv.job.service.interfaces.ICompanyService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -48,7 +48,28 @@ public class CompanyServiceImpl implements ICompanyService {
     }
 
     @Override
-    public Company update(String id, CompanyDTO dto) {
-        return null;
+    public Company update(String id, CompanyPostDTO dto) {
+        Company company = getById(id);
+        if(company != null){
+            company.setName(dto.name);
+            company.setCity(dto.city);
+            LocalDateTime date = LocalDateTime.now();
+            company.setCreatedAt(date);
+            companyRepository.saveAndFlush(company);
+        }
+        return company;
     }
+
+   /* @Override
+    public Company update(String id, CompanyDTO dto) {
+        Company company = getById(id);
+        if(company != null){
+            company.setName(dto.name);
+            company.setCity(dto.city);
+            LocalDateTime date = LocalDateTime.now();
+            company.setCreatedAt(date);
+            companyRepository.saveAndFlush(company);
+        }
+        return company;
+    }*/
 }

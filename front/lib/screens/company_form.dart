@@ -42,14 +42,15 @@ class _CompanyFormPageState extends State<CompanyFormPage> {
     setState(() => saving = true);
     try {
       if (existing == null) {
-        // Création : envoyée au back Spring Boot, enregistrée en base
+        // Création : envoyée au back, enregistrée en base
         await ApiService().createCompany(
           Company(id: 0, name: name, city: city, createdAt: DateTime.now()),
         );
       } else {
-        // Modification locale uniquement : le back n'a pas encore de PUT /api/company
+        // Modification : envoyée au back (PUT /api/company/{id})
         existing.name = name;
         existing.city = city;
+        await ApiService().updateCompany(existing);
       }
       if (!mounted) return;
       Navigator.of(context).pop(true); // true = il faut recharger la liste

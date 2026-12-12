@@ -1,41 +1,65 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
-import '../fake_data/example_data.dart';
 import '../models/company.dart';
 import '../models/offer.dart';
+import '../services/api_service.dart';
 import '../style_constants.dart';
 import '../widgets/rating_slider.dart';
 
 class OfferFormPage extends StatefulWidget {
   final Offer? offer;
+  final List<Company> companies;
 
-  const OfferFormPage({super.key, this.offer});
+  const OfferFormPage({
+    super.key,
+    this.offer,
+    required this.companies,
+  });
 
   @override
   State<OfferFormPage> createState() => _OfferFormPageState();
 }
 
 class _OfferFormPageState extends State<OfferFormPage> {
+  final ApiService api = ApiService();
+
   late final TextEditingController titleController;
+
   Company? selectedCompany;
+
   late int rating;
   late bool isSpeculative;
   late bool hasConnection;
   late bool hasCorrectDiplomaLevel;
   late bool gotJobInterview;
 
+  bool isLoading = false;
+
   @override
   void initState() {
     super.initState();
+
     final offer = widget.offer;
-    titleController = TextEditingController(text: offer?.title);
-    selectedCompany = offer?.company;
+
+    titleController = TextEditingController(
+      text: offer?.title ?? '',
+    );
+
+    // Retrouver l'entreprise dans la liste
+    if (offer != null) {
+      for (final company in widget.companies) {
+        if (company.id == offer.company.id) {
+          selectedCompany = company;
+          break;
+        }
+      }
+    }
+
     rating = offer?.rating ?? 5;
     isSpeculative = offer?.isSpeculative ?? false;
     hasConnection = offer?.hasConnection ?? false;
-    hasCorrectDiplomaLevel = offer?.hasCorrectDiplomaLevel ?? false;
+    hasCorrectDiplomaLevel =
+        offer?.hasCorrectDiplomaLevel ?? false;
     gotJobInterview = offer?.gotJobInterview ?? false;
   }
 
@@ -45,81 +69,135 @@ class _OfferFormPageState extends State<OfferFormPage> {
     super.dispose();
   }
 
-  int nextOfferId() {
-    return offers.map((offer) => offer.id).fold<int>(0, max) + 1;
-  }
-
-  void save() {
+  // Ajouter ou modifier une offre dans la BDD
+  Future<void> save() async {
     final company = selectedCompany;
-    if (company == null) return;
-
     final title = titleController.text.trim();
-    final now = DateTime.now();
-    final existing = widget.offer;
 
-    if (existing == null) {
-      offers.add(
-        Offer(
-          id: nextOfferId(),
-          title: title,
-          company: company,
-          rating: rating,
-          probability: 1,
-          isSpeculative: isSpeculative,
-          hasConnection: hasConnection,
-          hasCorrectDiplomaLevel: hasCorrectDiplomaLevel,
-          gotJobInterview: gotJobInterview,
-          createdAt: now,
-          lastUpdatedAt: now,
+    if (company == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Veuillez sélectionner une entreprise'),
         ),
       );
-    } else {
-      existing.title = title;
-      existing.company = company;
-      existing.rating = rating;
-      existing.isSpeculative = isSpeculative;
-      existing.hasConnection = hasConnection;
-      existing.hasCorrectDiplomaLevel = hasCorrectDiplomaLevel;
-      existing.gotJobInterview = gotJobInterview;
-      existing.lastUpdatedAt = now;
+      return;
     }
 
-    Navigator.of(context).pop();
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Veuillez saisir le titre de l’offre'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final now = DateTime.now();
+      final existing = widget.offer;
+
+      final newOffer = Offer(
+        id: existing?.id ?? 0,
+        title: title,
+        company: company,
+        rating: rating,
+        probability: existing?.probability ?? 1,
+        isSpeculative: isSpeculative,
+        hasConnection: hasConnection,
+        hasCorrectDiplomaLevel: hasCorrectDiplomaLevel,
+        gotJobInterview: gotJobInterview,
+        createdAt: existing?.createdAt ?? now,
+        lastUpdatedAt: now,
+      );
+
+      if (existing == null) {
+        // Création : POST /api/offer
+        await api.createOffer(newOffer);
+      } else {
+        // Modification : PUT /api/offer/{id}
+        await api.updateOffer(existing.id, newOffer);
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Offre enregistrée avec succès !'),
+        ),
+      );
+
+      Navigator.of(context).pop(true);
+
+    } catch (e) {
+      print('Erreur lors de l’enregistrement : $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erreur : $e'),
+        ),
+      );
+
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
-  Widget buildSwitch(String label, bool value, ValueChanged<bool> onChanged) {
+  Widget buildSwitch(
+      String label,
+      bool value,
+      ValueChanged<bool> onChanged,
+      ) {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(label),
       value: value,
-      onChanged: onChanged,
+      onChanged: isLoading ? null : onChanged,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final canSave =
-        titleController.text.trim().isNotEmpty && selectedCompany != null;
+        titleController.text.trim().isNotEmpty &&
+            selectedCompany != null &&
+            !isLoading;
 
     return Scaffold(
       backgroundColor: Colors.white,
+
       appBar: AppBar(
         title: Text(
-          widget.offer == null ? 'Ajouter une offre' : "Modifier l'offre",
+          widget.offer == null
+              ? 'Ajouter une offre'
+              : "Modifier l'offre",
         ),
       ),
+
       body: ListView(
         padding: const EdgeInsets.all(margin),
         children: [
           TextField(
             controller: titleController,
+            enabled: !isLoading,
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: "Titre de l'offre",
               border: OutlineInputBorder(),
             ),
           ),
+
           const SizedBox(height: 16),
+
           DropdownButtonFormField<Company>(
             isExpanded: true,
             initialValue: selectedCompany,
@@ -128,48 +206,78 @@ class _OfferFormPageState extends State<OfferFormPage> {
               border: OutlineInputBorder(),
             ),
             items: [
-              for (final company in companies)
-                DropdownMenuItem(value: company, child: Text(company.name)),
+              for (final company in widget.companies)
+                DropdownMenuItem(
+                  value: company,
+                  child: Text(company.name),
+                ),
             ],
-            onChanged: (company) {
+            onChanged: isLoading
+                ? null
+                : (company) {
               setState(() {
                 selectedCompany = company;
               });
             },
           ),
+
           const SizedBox(height: 16),
+
           RatingSlider(
             value: rating,
             color: blue,
-            onChanged: (value) => setState(() => rating = value),
+            onChanged: isLoading
+                ? (_) {}
+                : (value) => setState(() => rating = value),
           ),
+
           buildSwitch(
             'Offre spontanée',
             isSpeculative,
-            (value) => setState(() => isSpeculative = value),
+                (value) => setState(() => isSpeculative = value),
           ),
+
           buildSwitch(
             "Contact dans l'entreprise",
             hasConnection,
-            (value) => setState(() => hasConnection = value),
+                (value) => setState(() => hasConnection = value),
           ),
+
           buildSwitch(
             'Niveau de diplôme adapté',
             hasCorrectDiplomaLevel,
-            (value) => setState(() => hasCorrectDiplomaLevel = value),
+                (value) => setState(
+                  () => hasCorrectDiplomaLevel = value,
+            ),
           ),
+
           buildSwitch(
             'Entretien obtenu',
             gotJobInterview,
-            (value) => setState(() => gotJobInterview = value),
+                (value) => setState(
+                  () => gotJobInterview = value,
+            ),
           ),
+
           const SizedBox(height: margin),
+
           Align(
             alignment: Alignment.centerLeft,
             child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: blue),
+              style: FilledButton.styleFrom(
+                backgroundColor: blue,
+              ),
               onPressed: canSave ? save : null,
-              child: const Text('Enregistrer'),
+              child: isLoading
+                  ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+                  : const Text('Enregistrer'),
             ),
           ),
         ],

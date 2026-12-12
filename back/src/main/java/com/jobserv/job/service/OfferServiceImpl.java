@@ -30,18 +30,41 @@ public class OfferServiceImpl implements IOfferService {
 
     @Override
     public Offer create(OfferDTO dto) {
+
         User user = userService.getById("26");
-        Company company = companyService.getById("1");
-        Application application = applicationService.getById("1");
+        Application application = applicationService.getById("2");
+
+        // Récupération de l'entreprise sélectionnée
+        Company company = companyService.getById(
+                String.valueOf(dto.companyId)
+        );
+
+        if (company == null) {
+            throw new RuntimeException("Entreprise introuvable");
+        }
+
+        if (dto.applicationId != null) {
+            application = applicationService.getById(
+                    String.valueOf(dto.applicationId)
+            );
+
+            if (application == null) {
+                throw new RuntimeException("Candidature introuvable");
+            }
+        }
+
         Offer offer = new Offer();
+
         offer.setUser(user);
         offer.setCompany(company);
         offer.setApplication(application);
+
         offer.setTitle(dto.title);
         offer.setRating(dto.rating);
         offer.setProbability(dto.probability);
 
         LocalDateTime date = LocalDateTime.now();
+
         offer.setLastUpdatedAt(date);
         offer.setCreatedAt(date);
 
@@ -49,10 +72,11 @@ public class OfferServiceImpl implements IOfferService {
         offer.setHasCorrectDiplomaLevel(dto.hasCorrectDiplomaLevel);
         offer.setHasConnection(dto.hasConnection);
         offer.setGotJobInterview(dto.gotJobInterview);
+
         offerRepository.saveAndFlush(offer);
+
         return offer;
     }
-
 
     @Override
     public Offer getById(String id) {
@@ -61,22 +85,26 @@ public class OfferServiceImpl implements IOfferService {
 
     @Override
     public Offer update(String id, OfferPostDTO dto) {
+
         Offer offer = getById(id);
-        if(offer != null){
+
+        if (offer != null) {
+
             offer.setTitle(dto.title);
             offer.setRating(dto.rating);
             offer.setProbability(dto.probability);
 
             LocalDateTime date = LocalDateTime.now();
             offer.setLastUpdatedAt(date);
-            //offer.setCreatedAt(date);
 
             offer.setIsSpeculative(dto.isSpeculative);
             offer.setHasCorrectDiplomaLevel(dto.hasCorrectDiplomaLevel);
             offer.setHasConnection(dto.hasConnection);
             offer.setGotJobInterview(dto.gotJobInterview);
+
             offerRepository.saveAndFlush(offer);
         }
+
         return offer;
     }
 

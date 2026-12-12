@@ -19,14 +19,19 @@ String offersLabel(int count) {
 
 int compareByScore(Card a, Card b) {
   final byScore = (b.score ?? 0).compareTo(a.score ?? 0);
+
   if (byScore != 0) return byScore;
+
   return a.title.toLowerCase().compareTo(b.title.toLowerCase());
 }
 
 class DashboardPage extends StatefulWidget {
   final VoidCallback onSeeApplications;
 
-  const DashboardPage({super.key, required this.onSeeApplications});
+  const DashboardPage({
+    super.key,
+    required this.onSeeApplications,
+  });
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -37,6 +42,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   List<Offer> offers = [];
   List<Company> companies = [];
+
   bool loading = true;
   String? error;
 
@@ -46,13 +52,16 @@ class _DashboardPageState extends State<DashboardPage> {
     loadData();
   }
 
+  // Charger les offres et les entreprises depuis Spring Boot
   Future<void> loadData() async {
     try {
       final results = await Future.wait([
         api.fetchOffers(),
         api.fetchCompanies(),
       ]);
+
       if (!mounted) return;
+
       setState(() {
         offers = results[0] as List<Offer>;
         companies = results[1] as List<Company>;
@@ -61,6 +70,7 @@ class _DashboardPageState extends State<DashboardPage> {
       });
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         loading = false;
         error = e.toString();
@@ -69,46 +79,77 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   int countOffers(int companyId) {
-    return offers.where((offer) => offer.company.id == companyId).length;
+    return offers
+        .where((offer) => offer.company.id == companyId)
+        .length;
   }
 
+  // Ouvrir les détails d'une offre
   Future<void> openOffer(Offer offer) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => OfferDetailPage(offer: offer)),
+      MaterialPageRoute(
+        builder: (context) => OfferDetailPage(
+          offer: offer,
+          companies: companies,
+        ),
+      ),
     );
+
     if (!mounted) return;
-    loadData();
+
+    await loadData();
   }
 
+  // Ouvrir les détails d'une entreprise
   Future<void> openCompany(Company company) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => CompanyDetailPage(company: company),
+        builder: (context) => CompanyDetailPage(
+          company: company,
+        ),
       ),
     );
+
     if (!mounted) return;
-    loadData();
+
+    await loadData();
   }
 
+  // Ajouter une entreprise
   Future<void> openCompanyForm() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const CompanyFormPage()),
+      MaterialPageRoute(
+        builder: (context) => const CompanyFormPage(),
+      ),
     );
+
     if (!mounted) return;
-    loadData();
+
+    await loadData();
   }
 
+  // Ajouter une offre
   Future<void> openOfferForm() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const OfferFormPage()),
+      MaterialPageRoute(
+        builder: (context) => OfferFormPage(
+          companies: companies,
+        ),
+      ),
     );
+
     if (!mounted) return;
-    loadData();
+
+    await loadData();
   }
 
+  // Construire les cartes des offres
   List<Card> buildOfferCards() {
-    final sortedOffers = List.of(offers);
-    sortedOffers.sort((a, b) => b.lastUpdatedAt.compareTo(a.lastUpdatedAt));
+    final sortedOffers = List<Offer>.of(offers);
+
+    sortedOffers.sort(
+          (a, b) => b.lastUpdatedAt.compareTo(a.lastUpdatedAt),
+    );
 
     return [
       for (final offer in sortedOffers)
@@ -123,9 +164,13 @@ class _DashboardPageState extends State<DashboardPage> {
     ];
   }
 
+  // Construire les cartes des entreprises
   List<Card> buildCompanyCards() {
-    final sortedCompanies = List.of(companies);
-    sortedCompanies.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sortedCompanies = List<Company>.of(companies);
+
+    sortedCompanies.sort(
+          (a, b) => b.createdAt.compareTo(a.createdAt),
+    );
 
     return [
       for (final company in sortedCompanies)
@@ -144,7 +189,9 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
     }
 
     if (error != null) {
@@ -153,13 +200,16 @@ class _DashboardPageState extends State<DashboardPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('Erreur : $error'),
+
             const SizedBox(height: 12),
+
             FilledButton(
               onPressed: () {
                 setState(() {
                   loading = true;
                   error = null;
                 });
+
                 loadData();
               },
               child: const Text('Réessayer'),
@@ -194,7 +244,9 @@ class _DashboardPageState extends State<DashboardPage> {
             a.title.toLowerCase().compareTo(b.title.toLowerCase()),
         "Nombre d'offres (décroissant)": (a, b) {
           final byCount = b.offerCount.compareTo(a.offerCount);
+
           if (byCount != 0) return byCount;
+
           return a.title.toLowerCase().compareTo(b.title.toLowerCase());
         },
       },
@@ -205,15 +257,21 @@ class _DashboardPageState extends State<DashboardPage> {
       runSpacing: 12,
       children: [
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: green),
+          style: FilledButton.styleFrom(
+            backgroundColor: green,
+          ),
           onPressed: openCompanyForm,
           child: const Text('Ajouter une entreprise'),
         ),
+
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: blue),
-          onPressed: openOfferForm,
+          style: FilledButton.styleFrom(
+            backgroundColor: blue,
+          ),
+          onPressed: companies.isEmpty ? null : openOfferForm,
           child: const Text('Ajouter une offre'),
         ),
+
         OutlinedButton(
           onPressed: widget.onSeeApplications,
           child: const Text('Voir les candidatures'),
@@ -227,7 +285,9 @@ class _DashboardPageState extends State<DashboardPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           buttons,
+
           const SizedBox(height: margin),
+
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -236,11 +296,14 @@ class _DashboardPageState extends State<DashboardPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: offersColumn),
+
                       const SizedBox(width: margin),
+
                       Expanded(child: companiesColumn),
                     ],
                   );
                 }
+
                 return Column(
                   children: [
                     Expanded(child: offersColumn),

@@ -9,4 +9,6 @@ public class ApplicationDTO {
 
     @NotBlank(message = "statusId cannot be null")
     public String statusId;
+
+    public Long applicationId;
 }

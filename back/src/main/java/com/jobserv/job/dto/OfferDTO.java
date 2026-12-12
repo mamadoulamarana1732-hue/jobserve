@@ -15,4 +15,8 @@ public class OfferDTO {
     public Boolean gotJobInterview;
 
     public String title;
+
+    public Long companyId;
+    public Long applicationId;
+    // public Long applicationId;
 }

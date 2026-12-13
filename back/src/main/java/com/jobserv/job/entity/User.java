@@ -58,10 +58,6 @@ public class User implements UserDetails {
     @JsonView(UserView.Offers.class)
     private List<Offer> offers;
 
-    /*@Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
-    }*/
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return Collections.emptyList();

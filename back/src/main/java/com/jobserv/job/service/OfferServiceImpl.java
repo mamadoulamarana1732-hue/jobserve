@@ -28,56 +28,46 @@ public class OfferServiceImpl implements IOfferService {
         return offerRepository.findAll();
     }
 
-    @Override
-    public Offer create(OfferDTO dto) {
+ @Override
+  public Offer create(OfferDTO dto) {
 
-        User user = userService.getById("26");
-        Application application = applicationService.getById("2");
+      User user = userService.getById("26"); // à remplacer par l'utilisateur connecté plus tard
 
-        // Récupération de l'entreprise sélectionnée
-        Company company = companyService.getById(
-                String.valueOf(dto.companyId)
-        );
+      Company company = companyService.getById(String.valueOf(dto.companyId));
+      if (company == null) {
+          throw new RuntimeException("Entreprise introuvable");
+      }
 
-        if (company == null) {
-            throw new RuntimeException("Entreprise introuvable");
-        }
+      // Pas de candidature par défaut : elle est facultative
+      Application application = null;
+      if (dto.applicationId != null) {
+          application = applicationService.getById(String.valueOf(dto.applicationId));
+          if (application == null) {
+              throw new RuntimeException("Candidature introuvable");
+          }
+      }
 
-        if (dto.applicationId != null) {
-            application = applicationService.getById(
-                    String.valueOf(dto.applicationId)
-            );
+      Offer offer = new Offer();
 
-            if (application == null) {
-                throw new RuntimeException("Candidature introuvable");
-            }
-        }
+      offer.setUser(user);
+      offer.setCompany(company);
+      offer.setApplication(application); // null si aucune candidature
 
-        Offer offer = new Offer();
+      offer.setTitle(dto.title);
+      offer.setRating(dto.rating);
+      offer.setProbability(dto.probability);
 
-        offer.setUser(user);
-        offer.setCompany(company);
-        offer.setApplication(application);
+      LocalDateTime date = LocalDateTime.now();
+      offer.setLastUpdatedAt(date);
+      offer.setCreatedAt(date);
 
-        offer.setTitle(dto.title);
-        offer.setRating(dto.rating);
-        offer.setProbability(dto.probability);
+      offer.setIsSpeculative(dto.isSpeculative);
+      offer.setHasCorrectDiplomaLevel(dto.hasCorrectDiplomaLevel);
+      offer.setHasConnection(dto.hasConnection);
+      offer.setGotJobInterview(dto.gotJobInterview);
 
-        LocalDateTime date = LocalDateTime.now();
-
-        offer.setLastUpdatedAt(date);
-        offer.setCreatedAt(date);
-
-        offer.setIsSpeculative(dto.isSpeculative);
-        offer.setHasCorrectDiplomaLevel(dto.hasCorrectDiplomaLevel);
-        offer.setHasConnection(dto.hasConnection);
-        offer.setGotJobInterview(dto.gotJobInterview);
-
-        offerRepository.saveAndFlush(offer);
-
-        return offer;
-    }
-
+      return offerRepository.saveAndFlush(offer);
+  }
     @Override
     public Offer getById(String id) {
         return offerRepository.findById(Long.parseLong(id)).orElse(null);

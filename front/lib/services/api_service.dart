@@ -182,4 +182,28 @@ class ApiService {
 
     throw Exception('Erreur ${res.statusCode} : ${res.body}');
   }
+
+  // POST /api/application
+  Future<void> createApplication({
+    required int offerId,
+    required int statusId,
+    required DateTime appliedForAt,
+  }) async {
+    // Format aaaa-MM-jj, accepté par parseDate côté Spring
+    final date = appliedForAt.toIso8601String().substring(0, 10);
+
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/application'),
+      headers: _headers,
+      body: jsonEncode({
+        'appliedForAt': date,
+        'statusId': statusId.toString(), // le DTO attend un texte
+        'applicationId': offerId,        // id de l'offre à rattacher
+      }),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception('Erreur ${res.statusCode} : ${res.body}');
+    }
+  }
 }

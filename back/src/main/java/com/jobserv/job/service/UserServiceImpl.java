@@ -26,7 +26,7 @@ public class UserServiceImpl implements IUserService {
         user.setFirstname(dto.firstname);
         user.setLastname(dto.lastname);
         user.setUsername(dto.username);
-       // user.setPassword(dto.password);
+        // user.setPassword(dto.password);
         user.setPassword(passwordEncoder.encode(dto.password));
         userRepository.saveAndFlush(user);
         return user;
@@ -34,7 +34,7 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     public boolean delete(String id) {
-        try{
+        try {
             userRepository.deleteById(Long.parseLong(id));
             return true;
         } catch (NumberFormatException e) {
@@ -50,7 +50,7 @@ public class UserServiceImpl implements IUserService {
     @Override
     public User update(String id, UserPostDTO dto) {
         User user = getById(id);
-        if(user != null){
+        if (user != null) {
             user.setEmail(dto.email);
             user.setFirstname(dto.firstname);
             user.setLastname(dto.lastname);
@@ -61,17 +61,26 @@ public class UserServiceImpl implements IUserService {
         return user;
     }
 
+
     @Override
     public UserDetails loadUserByUsername(@NonNull String username) {
+
         User user;
+
         try {
-            Long id =  Long.valueOf(username);
+            Long id = Long.valueOf(username);
+
             user = userRepository.findById(id)
-                    .orElseThrow(() -> new UsernameNotFoundException(username));
-        } catch (Exception e) {
+                    .orElseThrow(() ->
+                            new UsernameNotFoundException(username));
+
+        } catch (NumberFormatException e) {
+
             user = userRepository.findByEmail(username)
-                    .orElseThrow(() -> new UsernameNotFoundException(username));
+                    .orElseThrow(() ->
+                            new UsernameNotFoundException(username));
         }
-        return (UserDetails) user;
+
+        return user;
     }
 }

@@ -7,15 +7,19 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import java.util.Collections;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class User {
+public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonView(UserView.Id.class)
@@ -51,4 +55,13 @@ public class User {
     @OneToMany(mappedBy = "user", orphanRemoval = true)
     @JsonView(UserView.Offers.class)
     private List<Offer> offers;
+
+    /*@Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of();
+    }*/
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return Collections.emptyList();
+    }
 }

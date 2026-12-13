@@ -1,5 +1,6 @@
 package com.jobserv.job.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.jobserv.job.view.UserView;
 import jakarta.persistence.*;
@@ -41,6 +42,7 @@ public class User implements UserDetails {
     @JsonView(UserView.Username.class)
     private String username;
 
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
 

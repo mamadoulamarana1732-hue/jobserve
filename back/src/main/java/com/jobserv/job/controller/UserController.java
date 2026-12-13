@@ -1,9 +1,12 @@
 package com.jobserv.job.controller;
 
 import com.fasterxml.jackson.annotation.JsonView;
+import com.jobserv.job.dto.JwtTokenResponse;
+import com.jobserv.job.dto.LoginDTO;
 import com.jobserv.job.dto.UserDTO;
 import com.jobserv.job.dto.UserPostDTO;
 import com.jobserv.job.entity.User;
+import com.jobserv.job.service.JwtAuthenticationService;
 import com.jobserv.job.service.interfaces.IUserService;
 import com.jobserv.job.view.UserView;
 import jakarta.validation.Valid;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final IUserService userService;
+    private final JwtAuthenticationService jwtAuthenticationService;
 
     @GetMapping("/{id}")
     @JsonView(UserView.UserDetail.class)
@@ -38,5 +42,9 @@ public class UserController {
     @PreAuthorize("@userVoter.canEdit(#id, authentication)")
     public User updateUser(@Valid @PathVariable String id, @RequestBody UserPostDTO dto) {
         return userService.update(id, dto);
+    }
+    @PostMapping("/login")
+    public JwtTokenResponse login(@Valid @RequestBody LoginDTO dto) {
+        return jwtAuthenticationService.authenticate(dto);
     }
 }

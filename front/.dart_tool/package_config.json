@@ -57,7 +57,7 @@
     },
     {
       "name": "cupertino_ui",
-      "rootUri": "file:///C:/Users/simplon/AppData/Local/Pub/Cache/hosted/pub.dev/cupertino_ui-1.1.7",
+      "rootUri": "file:///C:/Users/simplon/AppData/Local/Pub/Cache/hosted/pub.dev/cupertino_ui-1.1.8",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
@@ -237,7 +237,7 @@
     },
     {
       "name": "material_ui",
-      "rootUri": "file:///C:/Users/simplon/AppData/Local/Pub/Cache/hosted/pub.dev/material_ui-1.12.0",
+      "rootUri": "file:///C:/Users/simplon/AppData/Local/Pub/Cache/hosted/pub.dev/material_ui-1.13.0",
       "packageUri": "lib/",
       "languageVersion": "3.13"
     },
